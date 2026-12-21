@@ -1,0 +1,12 @@
+bin/
+obj/
+TestResults/
+*.nupkg
+*.snupkg
+*.snupkg
+*.apk
+*.aab
+*.dmp
+*.user
+.vs/
+.idea/

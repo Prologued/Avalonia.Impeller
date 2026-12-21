@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Impeller 渲染后端的最小独立示例（Lane R4，2026-11-18）。
+       刻意**不进 DashDraw.sln**——它是 Avalonia.Impeller 库的社区展示位，
+       与宿主解耦；构建/运行都在本目录内完成（命令见 README Quickstart：
+       dotnet run 走 project 开关指向本目录，DASHSTUDIO_RENDERER=impeller
+       显式切后端）。环境变量与 DashStudio.App 同名（DASHSTUDIO_RENDERER /
+       DASHSTUDIO_RENDERER_PROBE），语义由库侧 ImpellerRenderBackendSelector
+       统一裁决：探测失败自动回落 Skia，绝不半启用。 -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Impeller.Sample</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
+    <ProjectReference Include="..\..\src\Avalonia.Impeller\Avalonia.Impeller.csproj" />
+  </ItemGroup>
+
+</Project>

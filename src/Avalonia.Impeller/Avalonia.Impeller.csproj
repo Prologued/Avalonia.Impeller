@@ -1,0 +1,104 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Avalonia 的 Impeller 渲染后端（2026-11-17 批次）。
+
+       本工程是**社区可分享**的独立库：不引用任何 DashStudio.* 工程，
+       只依赖 Avalonia（公共渲染扩展契约 IPlatformRenderInterface）与
+       NImpeller（AvaloniaUI OÜ 维护的 Flutter Impeller C SDK 绑定，
+       NuGet 3.50.0.5）。目的是把 NImpeller 的 DisplayList/Paragraph/
+       Surface 能力接到 Avalonia 的渲染管线，作为 Skia 之外的可选后端
+       （AppBuilder.UseImpeller() + 可切回 UseSkia 的选择器）。
+
+       运行时原生库：NImpeller.Native（按 RID 递进 win-x64/linux-x64/
+       linux-arm64/osx-*/android-*）。 -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Avalonia.Impeller</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- I3 的 ImpellerTextShaper 需要 unsafe（字节级字形操作）；I2 的 Media 层刻意不用 -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- R4（2026-11-18）：社区可打包形态。NuGet 元数据见下方 Package 组；
+         打包冒烟命令（不写共享 bin）：
+           dotnet pack src/Avalonia.Impeller -o <TEMP>/impeller-pack -->
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
+  <!-- R4 包元数据。2026-12-21 公开仓库建立后补齐 RepositoryUrl / PackageProjectUrl。 -->
+  <PropertyGroup>
+    <PackageId>Avalonia.Impeller</PackageId>
+    <Version>0.2.1</Version>
+    <Authors>YuanStudio</Authors>
+    <Product>Avalonia.Impeller</Product>
+    <PackageProjectUrl>https://github.com/Prologued/Avalonia.Impeller</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/Prologued/Avalonia.Impeller</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <Description>An optional Impeller rendering backend for Avalonia 12.2.1, built on NImpeller 3.50.0.5 (Flutter Impeller C SDK). Independent of any DashStudio components; opt-in via AppBuilder.UseSkiaOrImpeller with an honest fallback to Skia.</Description>
+    <PackageTags>avalonia;impeller;rendering;flutter;gpu;source-available</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageReleaseNotes>See CHANGELOG.md at https://github.com/Prologued/Avalonia.Impeller</PackageReleaseNotes>
+    <NeutralLanguage>en-US</NeutralLanguage>
+    <!-- 2026-12-21：MITNC-1.0 是自定义许可，不能用 PackageLicenseExpression；
+         PackageLicenseFile 指向根目录 LICENSE（source-available，不是 OSI 开源）。 -->
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <!-- 符号包：.snupkg 与 .nupkg 一起产出（消费方可在调试时步进本后端的源码行）。
+         RepositoryUrl 已指向公开仓库；SDK 按 public commit 写 repository/@commit。 -->
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <!-- RepositoryUrl / RepositoryType 已在上方设置。 -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 2026-12-21：README/CHANGELOG/LICENSE 以根目录为准；包内按原名打包。 -->
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\CHANGELOG.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Avalonia 12.x 的 **ref** 程序集把 IBitmapImpl/IDrawingContextImpl/
+         IPlatformRenderInterface/字体接口的全部成员标成 assembly（internal）并注入
+         名为 "(This interface or abstract class is -not- implementable by user code !)"
+         的标记方法——第三方程序集根本无法编译期实现这些接口（CS9044/CS0535，
+         2026-11-17 I2 用 ilspycmd 对 ref/net10.0/Avalonia.Base.dll 的 IL 实证，
+         I3 的字体文件同期撞上同一堵墙）。lib 程序集里这些成员是干净 public。
+         绕过：掐掉包的 ref 编译面，显式 HintPath 引 lib（程序集同名同身份，
+         运行期绑定不受影响；scratch 工程已验证 0 错误）。
+
+         P0-5 依赖收紧：Avalonia 精确钉 12.2.1（渲染契约按 12.2.1 的接口清单
+         钉死，R5ApiContractTests 会在 12.x 漂移时点名；下方 HintPath 的 lib
+         引用逐条写死 12.2.1 路径，范围解析若落到别的 12.2.x 会与 HintPath
+         的程序集身份不符，所以不留范围）；NImpeller
+         [3.50.0.5,3.51.0)（C SDK 的成员面按 3.50.0.5 的绑定反射核对，
+         3.51 可能带新/删成员）。放宽会静默引入"接口成员缺失/原生符号不见"
+         的发布期故障，而这不是本库能跨版本保证的。 -->
+    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" ExcludeAssets="compile" />
+    <PackageReference Include="NImpeller" Version="[3.50.0.5,3.51.0)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Avalonia.Base">
+      <HintPath>$(NuGetPackageRoot)avalonia\12.2.1\lib\net10.0\Avalonia.Base.dll</HintPath>
+    </Reference>
+    <Reference Include="Avalonia.Controls">
+      <HintPath>$(NuGetPackageRoot)avalonia\12.2.1\lib\net10.0\Avalonia.Controls.dll</HintPath>
+    </Reference>
+    <Reference Include="Avalonia.Markup.Xaml">
+      <HintPath>$(NuGetPackageRoot)avalonia\12.2.1\lib\net10.0\Avalonia.Markup.Xaml.dll</HintPath>
+    </Reference>
+    <Reference Include="Avalonia.Metal">
+      <HintPath>$(NuGetPackageRoot)avalonia\12.2.1\lib\net10.0\Avalonia.Metal.dll</HintPath>
+    </Reference>
+    <Reference Include="Avalonia.OpenGL">
+      <HintPath>$(NuGetPackageRoot)avalonia\12.2.1\lib\net10.0\Avalonia.OpenGL.dll</HintPath>
+    </Reference>
+    <Reference Include="Avalonia.Vulkan">
+      <HintPath>$(NuGetPackageRoot)avalonia\12.2.1\lib\net10.0\Avalonia.Vulkan.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Avalonia.Impeller.Tests" />
+  </ItemGroup>
+
+</Project>

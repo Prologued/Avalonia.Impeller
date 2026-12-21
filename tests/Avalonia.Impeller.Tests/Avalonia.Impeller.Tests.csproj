@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <!-- L13 对拍（2026-11-23）：PixelDiff 的帧归一走 unsafe 指针拷贝（与 src 同因） -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit.v3" Version="3.2.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.0.1" />
+    <!-- 与 src/Avalonia.Impeller 同因：ref 程序集的接口守卫（见 src csproj 注释）。
+         ExcludeAssets=compile 会经 ProjectReference 传导，这里显式补 lib 编译面。 -->
+    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" ExcludeAssets="compile" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Avalonia.Impeller\Avalonia.Impeller.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The monorepo's L13 pixel-parity/perf harnesses depend on DashStudio.App
+         outputs and tools/perf. The public repository carries the standalone
+         Impeller tests only. -->
+    <Compile Remove="BenchTests.cs" />
+    <Compile Remove="ParityTests.cs" />
+    <Compile Remove="PerfHarnessTests.cs" />
+    <Compile Remove="OffscreenStageBreakdownTests.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Avalonia.Base">
+      <HintPath>$(NuGetPackageRoot)avalonia\12.2.1\lib\net10.0\Avalonia.Base.dll</HintPath>
+    </Reference>
+    <Reference Include="Avalonia.Controls">
+      <HintPath>$(NuGetPackageRoot)avalonia\12.2.1\lib\net10.0\Avalonia.Controls.dll</HintPath>
+    </Reference>
+    <!-- L13 对拍（2026-11-23）：OwnGlChain 复用产品的 EglDisplay/IGlContext
+         （Reference+HintPath 不跨工程传导，src 侧同款显式引用）。 -->
+    <Reference Include="Avalonia.OpenGL">
+      <HintPath>$(NuGetPackageRoot)avalonia\12.2.1\lib\net10.0\Avalonia.OpenGL.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+</Project>

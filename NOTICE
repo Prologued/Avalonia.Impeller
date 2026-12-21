@@ -1,0 +1,23 @@
+Avalonia.Impeller — third-party notices and license boundaries
+================================================================
+
+This repository's original source code, tests, samples and documentation are
+source-available under the MIT + NO CLAUDE License (MITNC-1.0), Copyright (c)
+2026 YuanStudio. The root LICENSE file is the authoritative terms. MITNC-1.0
+is not OSI/FSF open source: it excludes Anthropic, PBC, its affiliates, and
+Claude-operated crawlers/training/evaluation pipelines.
+
+Third-party dependencies remain under their own licenses and are NOT relicensed
+by this repository:
+
+- Avalonia 12.2.1 — MIT License, Copyright (c) AvaloniaUI OÜ / Avalonia
+  contributors. See https://github.com/AvaloniaUI/Avalonia.
+- NImpeller 3.50.0.5 and its native packages — MIT License, Copyright (c)
+  AvaloniaUI OÜ. The native packages include their own third-party notices;
+  see the NImpeller package's THIRD-PARTY-NOTICES.txt.
+- .NET, xunit and the test-only packages are under their respective licenses
+  and are restored from NuGet; none are vendored in this repository.
+
+No native binaries, Apple files, Android system images or vendor firmware are
+redistributed in this repository. The samples reference Avalonia/NImpeller
+packages and build them through the normal NuGet restore.
