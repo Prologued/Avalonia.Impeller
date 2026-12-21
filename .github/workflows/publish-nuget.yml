@@ -1,0 +1,99 @@
+name: Publish NuGet
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    name: Pack and publish
+    runs-on: windows-latest
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore Avalonia.Impeller.sln
+
+      - name: Build
+        run: dotnet build Avalonia.Impeller.sln -c Release --no-restore
+
+      - name: Test
+        run: >
+          dotnet test tests/Avalonia.Impeller.Tests/Avalonia.Impeller.Tests.csproj
+          -c Release --no-build --blame-hang-timeout 90s
+          --logger "console;verbosity=minimal"
+
+      - name: Pack
+        run: dotnet pack src/Avalonia.Impeller/Avalonia.Impeller.csproj -c Release -o artifacts
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: nuget-packages
+          path: |
+            artifacts/*.nupkg
+            artifacts/*.snupkg
+          if-no-files-found: error
+
+      # Prefer a long-lived NUGET_API_KEY secret when configured. Otherwise
+      # use nuget.org Trusted Publishing through NuGet/login@v1 (the repository's
+      # trusted publisher policy must name this workflow: publish-nuget.yml).
+      - name: Detect NuGet credentials
+        id: nuget-auth
+        shell: bash
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_USER: ${{ secrets.NUGET_USER }}
+        run: |
+          if [ -n "$NUGET_API_KEY" ]; then
+            echo "mode=key" >> "$GITHUB_OUTPUT"
+          elif [ -n "$NUGET_USER" ]; then
+            echo "mode=trusted" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=none" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: NuGet trusted login
+        if: steps.nuget-auth.outputs.mode == 'trusted'
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Publish with API key
+        if: steps.nuget-auth.outputs.mode == 'key'
+        shell: bash
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          for pkg in artifacts/*.nupkg; do
+            dotnet nuget push "$pkg" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
+          done
+
+      - name: Publish with trusted publishing
+        if: steps.nuget-auth.outputs.mode == 'trusted'
+        shell: bash
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+        run: |
+          for pkg in artifacts/*.nupkg; do
+            dotnet nuget push "$pkg" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY" --skip-duplicate
+          done
+
+      - name: Fail when no NuGet credentials were configured
+        if: steps.nuget-auth.outputs.mode == 'none'
+        run: |
+          echo "::error::No NuGet credentials configured. Add NUGET_API_KEY or NUGET_USER (Trusted Publishing) as a repository secret."
+          exit 1

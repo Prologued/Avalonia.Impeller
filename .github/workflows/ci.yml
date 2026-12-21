@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-test:
+    name: Windows / build + test
+    runs-on: windows-latest
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore Avalonia.Impeller.sln
+
+      - name: Build
+        run: dotnet build Avalonia.Impeller.sln -c Release --no-restore
+
+      - name: Test
+        run: >
+          dotnet test tests/Avalonia.Impeller.Tests/Avalonia.Impeller.Tests.csproj
+          -c Release --no-build --blame-hang-timeout 90s
+          --logger "console;verbosity=minimal"
+
+  ubuntu-build:
+    name: Ubuntu / build
+    runs-on: ubuntu-latest
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore Avalonia.Impeller.sln
+
+      # The public Linux test suite currently exercises native GLES/EGL paths
+      # that are not stable on a headless runner (known local Ubuntu/WSL
+      # failures). Keep Linux as a compile gate until those native tests are
+      # made runner-friendly.
+      - name: Build
+        run: dotnet build Avalonia.Impeller.sln -c Release --no-restore
+
+  license-boundary:
+    name: License boundary
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require MITNC license and README notice
+        run: |
+          grep -q "MITNC-1.0" LICENSE
+          grep -q "source-available" README.md
+          test -f NOTICE

@@ -18,6 +18,11 @@ matrix"). Commit hashes refer to the public source repository
   source-available under **MITNC-1.0** (MIT + NO CLAUDE), Copyright (c) 2026
   YuanStudio. This is not OSI/FSF open source because it excludes Anthropic,
   PBC and its affiliates. NImpeller and Avalonia remain MIT; see NOTICE.
+- **CI and NuGet pipeline**: `.github/workflows/ci.yml` builds on Windows and
+  Ubuntu (Linux is compile-only until the native GLES/EGL tests are
+  runner-friendly) and runs the standalone test suite on Windows. The
+  `publish-nuget.yml` workflow packs on `v*` tags and publishes to nuget.org
+  through `NUGET_API_KEY` or NuGet Trusted Publishing (`NUGET_USER`).
 
 ## [0.2.0] — 2026-12-20 release-readiness pass
 

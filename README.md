@@ -1,5 +1,7 @@
 # Avalonia.Impeller
 
+[![CI](https://github.com/Prologued/Avalonia.Impeller/actions/workflows/ci.yml/badge.svg)](https://github.com/Prologued/Avalonia.Impeller/actions/workflows/ci.yml)
+
 An optional [Impeller](https://github.com/flutter/flutter/wiki/The-Impeller-renderer)
 rendering backend for [Avalonia](https://avaloniaui.net) **12.2.1**, built on
 [NImpeller](https://www.nuget.org/packages/NImpeller) 3.50.0.5 (AvaloniaUI O Ü's
@@ -1069,6 +1071,21 @@ serialization gate are not included because they require DashStudio.App outputs 
 a larger repository layout. Current standalone result: **725 passed / 0 failed /
 35 skipped** (GPU/EGL capability gates skip honestly when the host lacks the
 needed native surface).
+
+## CI and NuGet publishing
+
+- **CI**: `.github/workflows/ci.yml` builds the solution and runs the standalone
+  test suite on Windows; Ubuntu is a compile gate because the GLES/EGL native
+  tests are not stable on a headless Linux runner yet. A license-boundary job
+  checks the MITNC-1.0 file and README notice on every push/PR.
+- **NuGet release**: `.github/workflows/publish-nuget.yml` runs on `v*` tags
+  (or manually). It builds/tests/packs, then publishes to nuget.org. It prefers
+  a `NUGET_API_KEY` repository secret; if absent it uses
+  [NuGet Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing)
+  through `NuGet/login@v1` and the `NUGET_USER` secret. The repository's trusted
+  publisher policy must name the workflow file `publish-nuget.yml`.
+  Package version 0.2.1 is built and attached to the GitHub release; the
+  nuget.org push requires one of those two credentials.
 
 ## Public source repository
 
