@@ -35,12 +35,16 @@ jobs:
           -c Release --no-build --blame-hang-timeout 90s
           --logger "console;verbosity=minimal"
 
-  ubuntu-build:
-    name: Ubuntu / build
+  ubuntu-test:
+    name: Ubuntu / build + test
     runs-on: ubuntu-latest
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: "1"
       DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+      # Native GLES/EGL pixel tests need a real display/GPU. The test project's
+      # Linux gate marks them skipped on a headless runner; the CPU/contract
+      # suite still runs as a hard red gate. Set to "1" on a real GPU host.
+      YUANSTUDIO_IMPELLER_ALLOW_LINUX_GPU_TESTS: "0"
     steps:
       - uses: actions/checkout@v4
 
@@ -51,12 +55,14 @@ jobs:
       - name: Restore
         run: dotnet restore Avalonia.Impeller.sln
 
-      # The public Linux test suite currently exercises native GLES/EGL paths
-      # that are not stable on a headless runner (known local Ubuntu/WSL
-      # failures). Keep Linux as a compile gate until those native tests are
-      # made runner-friendly.
       - name: Build
         run: dotnet build Avalonia.Impeller.sln -c Release --no-restore
+
+      - name: Test
+        run: >
+          dotnet test tests/Avalonia.Impeller.Tests/Avalonia.Impeller.Tests.csproj
+          -c Release --no-build --blame-hang-timeout 90s
+          --logger "console;verbosity=minimal"
 
   license-boundary:
     name: License boundary

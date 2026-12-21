@@ -1068,16 +1068,20 @@ that is the design, not an accident.
 runs the public test project. It is a curated subset of the developing repository's
 suite: the monorepo-only L13 pixel-parity/perf harnesses and the process-environment
 serialization gate are not included because they require DashStudio.App outputs or
-a larger repository layout. Current standalone result: **725 passed / 0 failed /
-35 skipped** (GPU/EGL capability gates skip honestly when the host lacks the
-needed native surface).
+a larger repository layout. Current standalone result: **Windows 725 passed /
+0 failed / 35 skipped**, **Linux headless 680 passed / 0 failed / 80 skipped**.
+GPU/EGL pixel tests skip honestly when the host lacks the needed native surface;
+the CPU/contract suite is still enforced on both runners.
 
 ## CI and NuGet publishing
 
 - **CI**: `.github/workflows/ci.yml` builds the solution and runs the standalone
-  test suite on Windows; Ubuntu is a compile gate because the GLES/EGL native
-  tests are not stable on a headless Linux runner yet. A license-boundary job
-  checks the MITNC-1.0 file and README notice on every push/PR.
+  test suite on **both Windows and Ubuntu**. Linux is a real test gate: the
+  CPU/contract tests must pass, while native GLES/EGL pixel tests are skipped by
+  the test project's Linux gate (`YUANSTUDIO_IMPELLER_ALLOW_LINUX_GPU_TESTS=1`
+  opts in on a real GPU host) so a headless runner cannot crash testhost. A
+  license-boundary job checks the MITNC-1.0 file and README notice on every
+  push/PR.
 - **NuGet release**: `.github/workflows/publish-nuget.yml` runs on `v*` tags
   (or manually). It builds/tests/packs, then publishes to nuget.org. It prefers
   a `NUGET_API_KEY` repository secret; if absent it uses

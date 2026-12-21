@@ -47,6 +47,8 @@ internal static class TestGlContextFactory
     /// </summary>
     public static TestGlContextLease? TryAcquire()
     {
+        if (TestPlatformGpuGate.Disabled)
+            return null;
         lock (Gate)
         {
             if (!_attempted)

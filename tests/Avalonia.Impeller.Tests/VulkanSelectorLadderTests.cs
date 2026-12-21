@@ -20,6 +20,7 @@ public sealed class VulkanSelectorLadderTests : IDisposable
     private readonly string? _oldProbeMode;
     private readonly string _cacheFile;
     private readonly Func<ImpellerPlatformFacts>? _oldFacts;
+    private readonly string? _oldBlacklist;
 
     public VulkanSelectorLadderTests()
     {
@@ -29,6 +30,11 @@ public sealed class VulkanSelectorLadderTests : IDisposable
         ImpellerProbeCache.InvalidateForEnvironmentChange();
         _oldRenderer = Environment.GetEnvironmentVariable(ImpellerRenderBackendSelector.EnvironmentVariable);
         _oldProbeMode = Environment.GetEnvironmentVariable(ImpellerRenderBackendSelector.ProbeModeVariable);
+        // Selector ladders are pure contract tests: the host GPU identity must
+        // not make a headless Linux runner fail-safe to Skia before the mocked
+        // ladder runs. Restore the caller's value in Dispose.
+        _oldBlacklist = Environment.GetEnvironmentVariable(ImpellerGpuBlacklist.ConfigVariable);
+        Environment.SetEnvironmentVariable(ImpellerGpuBlacklist.ConfigVariable, "off");
         _oldFacts = ImpellerWindowSurface.FactsOverrideForTests;
         ImpellerBackendDiagnostics.RegisterIntegration(new ImpellerRenderIntegration
         {
@@ -39,6 +45,7 @@ public sealed class VulkanSelectorLadderTests : IDisposable
 
     public void Dispose()
     {
+        Environment.SetEnvironmentVariable(ImpellerGpuBlacklist.ConfigVariable, _oldBlacklist);
         Environment.SetEnvironmentVariable(ImpellerRenderBackendSelector.EnvironmentVariable, _oldRenderer);
         Environment.SetEnvironmentVariable(ImpellerRenderBackendSelector.ProbeModeVariable, _oldProbeMode);
         ImpellerWindowSurface.FactsOverrideForTests = _oldFacts;

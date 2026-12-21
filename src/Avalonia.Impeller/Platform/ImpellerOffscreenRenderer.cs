@@ -562,12 +562,38 @@ internal static class ImpellerOffscreenRenderer
         }
     }
 
+    private static string? _availabilityDisableReasonForTests;
+
+    /// <summary>Test-only gate: makes <see cref="IsAvailable"/> refuse before
+    /// touching EGL. The standalone Linux test run uses it to skip native GL
+    /// tests on headless runners; production callers never set it.</summary>
+    internal static void DisableAvailabilityForTests(string? reason)
+    {
+        lock (Gate)
+        {
+            _availabilityDisableReasonForTests = reason;
+        }
+    }
+
     /// <summary>离屏渲染器是否可用（会真的去建一次 EGL 显示——用于诊断/测试的
     /// 显式探测，不要在渲染热路径上调用）。</summary>
     public static bool IsAvailable(out string reason)
     {
         lock (Gate)
         {
+            // A seeded gave-up ledger is the more specific refusal: tests that
+            // pin the ledger's terminal reason must see it even when the Linux
+            // headless gate is active.
+            if (Reprobe.GaveUpReason is { } gaveUp)
+            {
+                reason = gaveUp;
+                return false;
+            }
+            if (_availabilityDisableReasonForTests is { } disabled)
+            {
+                reason = disabled;
+                return false;
+            }
             return EnsureState(out reason) is not null;
         }
     }

@@ -44,6 +44,11 @@ internal sealed class OwnGlChain : IDisposable
 
     public bool IsAvailable(out string reason)
     {
+        if (global::Avalonia.Impeller.Tests.TestPlatformGpuGate.Disabled)
+        {
+            reason = "Linux headless CI: native GLES chain disabled";
+            return false;
+        }
         lock (_gate) return Ensure(out reason);
     }
 

@@ -190,6 +190,17 @@ public sealed class R2SelectorFallbackTests : IDisposable
         ImpellerProbeCache.InvalidateForEnvironmentChange();
         _oldRenderer = Environment.GetEnvironmentVariable(ImpellerRenderBackendSelector.EnvironmentVariable);
         _oldProbe = Environment.GetEnvironmentVariable(ImpellerRenderBackendSelector.ProbeModeVariable);
+        // Contract tests must not fail-safe on the host GPU identity before the
+        // mocked GL ladder runs (Linux headless has no readable GPU).
+        _oldBlacklist = Environment.GetEnvironmentVariable(ImpellerGpuBlacklist.ConfigVariable);
+        Environment.SetEnvironmentVariable(ImpellerGpuBlacklist.ConfigVariable, "off");
+        // The GL ladder contract is host-independent: pin the facts to an
+        // X11 Linux desktop so a Wayland/headless test runner still exercises
+        // the same cached/deep-probe branches instead of silently skipping
+        // the GL probe (2026-12-21 Linux CI finding).
+        _oldFacts = ImpellerWindowSurface.FactsOverrideForTests;
+        ImpellerWindowSurface.FactsOverrideForTests = static () =>
+            new ImpellerPlatformFacts(false, true, false, false, false, "test-linux", "x11");
         // 2026-11-19 Vulkan 车道：决策序改为 vk→gl→skia。本类的断言钉的都是
         // **GL 阶梯**的语义，所以 Vulkan 深探在门口统一钉成"失败"——真探针
         // （真实 Vulkan context + 窗口）不属于 headless 单测，且一旦真过了会
@@ -209,14 +220,18 @@ public sealed class R2SelectorFallbackTests : IDisposable
 
     private readonly string? _oldRenderer;
     private readonly string? _oldProbe;
+    private readonly string? _oldBlacklist;
+    private readonly Func<ImpellerPlatformFacts>? _oldFacts;
     private readonly string _cacheFile;
 
     public void Dispose()
     {
+        Environment.SetEnvironmentVariable(ImpellerGpuBlacklist.ConfigVariable, _oldBlacklist);
         Environment.SetEnvironmentVariable(ImpellerRenderBackendSelector.EnvironmentVariable, _oldRenderer);
         Environment.SetEnvironmentVariable(ImpellerRenderBackendSelector.ProbeModeVariable, _oldProbe);
         ImpellerRenderBackendSelector.DeepProbeRunnerOverride = null;
         ImpellerRenderBackendSelector.DeepProbeVulkanRunnerOverride = null;
+        ImpellerWindowSurface.FactsOverrideForTests = _oldFacts;
         ImpellerProbeCache.InvalidateForEnvironmentChange();
         ImpellerProbeCache.PathOverrideForTests = null;
     }

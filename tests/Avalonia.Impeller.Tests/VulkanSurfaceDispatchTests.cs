@@ -176,6 +176,7 @@ public sealed class VulkanSurfaceDispatchTests
     [Fact]
     public void Win32_Path_Marshals_HInstance_And_Hwnd_And_Returns_The_Surface()
     {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Win32 surface dispatch requires Windows");
         ResetCaptures();
         var instance = new IntPtr(0xABCDEF);
         var ok = ImpellerVulkanNative.TryCreateSurfaceKHR(
@@ -303,6 +304,7 @@ public sealed class VulkanSurfaceDispatchTests
     [Fact]
     public void Non_Success_VkResult_Fails_With_The_Code_In_The_Reason()
     {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "the HWND thunk path requires Windows");
         ResetCaptures(fakeResult: unchecked(-1000000001)); // VK_ERROR_OUT_OF_HOST_MEMORY-ish
         Assert.False(ImpellerVulkanNative.TryCreateSurfaceKHR(
             new IntPtr(0x33), "HWND", SentinelWindow, IntPtr.Zero, MakeResolver(), out var surface, out var reason));

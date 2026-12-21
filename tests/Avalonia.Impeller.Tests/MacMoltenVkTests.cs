@@ -30,6 +30,7 @@ public sealed class MacMoltenVkTests : IDisposable
     private readonly string? _oldVulkanOptIn;
     private readonly string _cacheFile;
     private readonly Func<Facts>? _oldFacts;
+    private readonly string? _oldBlacklist;
 
     public MacMoltenVkTests()
     {
@@ -40,6 +41,10 @@ public sealed class MacMoltenVkTests : IDisposable
         _oldRenderer = Environment.GetEnvironmentVariable(ImpellerRenderBackendSelector.EnvironmentVariable);
         _oldProbeMode = Environment.GetEnvironmentVariable(ImpellerRenderBackendSelector.ProbeModeVariable);
         _oldVulkanOptIn = Environment.GetEnvironmentVariable(ImpellerRenderBackendSelector.VulkanOptInVariable);
+        // Pure macOS-facts ladder tests run on a Linux host too; don't let the
+        // host GPU identity fail-safe them to Skia before the mocked ladder.
+        _oldBlacklist = Environment.GetEnvironmentVariable(ImpellerGpuBlacklist.ConfigVariable);
+        Environment.SetEnvironmentVariable(ImpellerGpuBlacklist.ConfigVariable, "off");
         _oldFacts = ImpellerWindowSurface.FactsOverrideForTests;
         ImpellerBackendDiagnostics.RegisterIntegration(new ImpellerRenderIntegration
         {
@@ -50,6 +55,7 @@ public sealed class MacMoltenVkTests : IDisposable
 
     public void Dispose()
     {
+        Environment.SetEnvironmentVariable(ImpellerGpuBlacklist.ConfigVariable, _oldBlacklist);
         Environment.SetEnvironmentVariable(ImpellerRenderBackendSelector.EnvironmentVariable, _oldRenderer);
         Environment.SetEnvironmentVariable(ImpellerRenderBackendSelector.ProbeModeVariable, _oldProbeMode);
         Environment.SetEnvironmentVariable(ImpellerRenderBackendSelector.VulkanOptInVariable, _oldVulkanOptIn);

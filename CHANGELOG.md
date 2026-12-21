@@ -7,6 +7,21 @@ compatibility matrix live in README.md ("Version policy and compatibility
 matrix"). Commit hashes refer to the public source repository
 (https://github.com/Prologued/Avalonia.Impeller).
 
+## [Unreleased]
+
+### Changed
+
+- **Linux CI is now a real test gate** (2026-12-21): the Ubuntu job builds and
+  runs the standalone test suite instead of build-only. The test project gained
+  an opt-in headless GPU gate (`YUANSTUDIO_IMPELLER_ALLOW_LINUX_GPU_TESTS=1` on
+  a real GPU host); on a headless runner the native GLES/EGL tests skip with a
+  reason, the CPU/contract suite still fails the job on any regression, and a
+  seeded offscreen-reprobe refusal reason remains visible through the gate.
+- **Cross-platform selector tests** now pin an X11 Linux facts set and disable
+  the host GPU blacklist for their duration, so the mocked ladders behave the
+  same on Windows, headless Linux, and Wayland runners; the two Win32 surface-
+  dispatch tests skip outside Windows instead of failing on a missing kernel32.
+
 ## [0.2.1] — 2026-12-21 public source repository
 
 ### Changed
