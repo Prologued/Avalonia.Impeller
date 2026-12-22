@@ -904,10 +904,11 @@ copying an API that does not exist.
    + Cocoa implementation): proposal posted 2026-11-19; when accepted, replace
    lane B's self-attached-layer workaround with `session.Drawable` and delete
    the ObjC shim (see the macOS row of the platform matrix).
-3. **PR 3 — llvmpipe CI path**: NImpeller's own tests run on Mesa llvmpipe;
-   reproducing that in this repo's CI (a Linux job with software GL) turns the
-   honestly-skipping GPU pixel tests into always-running evidence. This is the
-   single most valuable open contribution from our side.
+3. **PR 3 — llvmpipe CI path (landed 2026-12-22)**: NImpeller's own tests
+   run on Mesa llvmpipe; the `ubuntu-llvmpipe` CI job now reproduces that here
+   (software GL, no X server needed) and turns the honestly-skipping GPU pixel
+   tests into always-running evidence. The separate `ubuntu-test` job remains
+   the fast CPU/contract gate.
 4. **PR 4 — ref-assembly sentinel documentation**: the
    `ExcludeAssets="compile"` + lib-HintPath scheme (csproj comments here) is
    what makes ANY third-party render backend compilable against Avalonia 12.x;
@@ -1077,10 +1078,12 @@ enforced on both runners.
 ## CI and NuGet publishing
 
 - **CI**: `.github/workflows/ci.yml` builds the solution and runs the standalone
-  test suite on **both Windows and Ubuntu**. Linux is a real test gate: the
-  CPU/contract tests must pass, while native GLES/EGL pixel tests are skipped by
-  the test project's Linux gate (`YUANSTUDIO_IMPELLER_ALLOW_LINUX_GPU_TESTS=1`
-  opts in on a real GPU host) so a headless runner cannot crash testhost. A
+  test suite on **both Windows and Ubuntu**. Ubuntu has two jobs: the contract
+  job keeps the CPU tests as a hard gate (native GLES/EGL tests skip there so a
+  headless runner cannot crash testhost), and the `ubuntu-llvmpipe` job installs
+  Mesa llvmpipe and runs the native GLES/EGL pixel tests with
+  `YUANSTUDIO_IMPELLER_ALLOW_LINUX_GPU_TESTS=1` + `LIBGL_ALWAYS_SOFTWARE=1`.
+  Reference llvmpipe result: **689 passed / 0 failed / 71 skipped**. A
   license-boundary job checks the MITNC-1.0 file and README notice on every
   push/PR.
 - **NuGet release**: `.github/workflows/publish-nuget.yml` runs on `v*` tags

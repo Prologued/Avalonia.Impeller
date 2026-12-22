@@ -17,6 +17,12 @@ matrix"). Commit hashes refer to the public source repository
   a real GPU host); on a headless runner the native GLES/EGL tests skip with a
   reason, the CPU/contract suite still fails the job on any regression, and a
   seeded offscreen-reprobe refusal reason remains visible through the gate.
+- **Mesa llvmpipe CI job**: `.github/workflows/ci.yml` gained an
+  `ubuntu-llvmpipe` job (Mesa `libegl1`/`libegl-mesa0`/`libgl1-mesa-dri`/
+  `libgles2`, `LIBGL_ALWAYS_SOFTWARE=1`) that runs the native GLES/EGL pixel
+  tests with `YUANSTUDIO_IMPELLER_ALLOW_LINUX_GPU_TESTS=1`. Reference local run:
+  **689 passed / 0 failed / 71 skipped**, no X server or GPU required. The
+  existing `ubuntu-test` job stays as the fast CPU/contract gate.
 - **Cross-platform selector tests** now pin an X11 Linux facts set and disable
   the host GPU blacklist for their duration, so the mocked ladders behave the
   same on Windows, headless Linux, and Wayland runners; the two Win32 surface-
