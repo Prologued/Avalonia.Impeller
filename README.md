@@ -909,11 +909,12 @@ copying an API that does not exist.
    (software GL, no X server needed) and turns the honestly-skipping GPU pixel
    tests into always-running evidence. The separate `ubuntu-test` job remains
    the fast CPU/contract gate.
-4. **PR 4 — ref-assembly sentinel documentation**: the
-   `ExcludeAssets="compile"` + lib-HintPath scheme (csproj comments here) is
-   what makes ANY third-party render backend compilable against Avalonia 12.x;
-   it belongs in Avalonia's backend-extension docs once an official surface is
-   discussed.
+4. **PR 4 — ref-assembly sentinel documentation (landed 2026-12-22)**: the
+   complete `ExcludeAssets="compile"` + lib-HintPath scheme, its verification
+   steps, and the proposed upstream contract surface are in
+   [`docs/REF_ASSEMBLY_SENTINEL.md`](docs/REF_ASSEMBLY_SENTINEL.md). The status
+   ledger for all five give-back items is
+   [`docs/UPSTREAM_GIVEBACK_STATUS.md`](docs/UPSTREAM_GIVEBACK_STATUS.md).
 5. **PR 5 — this backend itself**: once the public remote exists, the
    selector/probe/diagnostics half (managed, no SDK involvement) is separable
    from the drawing core and could seed an `Avalonia.Impeller` upstream
