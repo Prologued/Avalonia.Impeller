@@ -109,6 +109,15 @@ jobs:
           dotnet test tests/Avalonia.Impeller.Tests/Avalonia.Impeller.Tests.csproj
           -c Release --no-build --blame-hang-timeout 90s
           --logger "console;verbosity=minimal"
+          --logger "trx;LogFileName=llvmpipe.trx"
+          --results-directory TestResults
+
+      - name: Assert native pixel tests really ran
+        run: |
+          trx=TestResults/llvmpipe.trx
+          grep -q 'testName="Avalonia.Impeller.Tests.FixTests.RtbHeadless_DrawBitmap_ReadsBackRealPixels".*outcome="Passed"' "$trx"
+          grep -q 'testName="Avalonia.Impeller.Tests.R5OffscreenReadbackTests.Readback_ReturnsTheDrawnColor".*outcome="Passed"' "$trx"
+          echo "native pixel tests: both passed"
 
   license-boundary:
     name: License boundary

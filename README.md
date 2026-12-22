@@ -1088,7 +1088,11 @@ enforced on both runners.
   Mesa llvmpipe under Xvfb and runs the native GLES/EGL pixel tests with
   `YUANSTUDIO_IMPELLER_ALLOW_LINUX_GPU_TESTS=1`, `LIBGL_ALWAYS_SOFTWARE=1`,
   and `EGL_PLATFORM=x11` under Xvfb.
-  Reference llvmpipe result: **689 passed / 0 failed / 71 skipped**. A
+  The job also asserts from the TRX result that the
+  `FixTests.RtbHeadless_DrawBitmap_ReadsBackRealPixels` and
+  `R5OffscreenReadbackTests.Readback_ReturnsTheDrawnColor` pixel tests **passed**
+  rather than skipping. Reference local result: **689 passed / 0 failed /
+  71 skipped** (CI may vary by one or two font/fence-gated cases). A
   license-boundary job checks the MITNC-1.0 file and README notice on every
   push/PR.
 - **NuGet release**: `.github/workflows/publish-nuget.yml` runs on `v*` tags
