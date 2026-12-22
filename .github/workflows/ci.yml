@@ -85,14 +85,14 @@ jobs:
       - name: Install Mesa llvmpipe (EGL + GLES + swrast)
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libegl1 libegl-mesa0 libgl1-mesa-dri libgles2 libgbm1 mesa-utils
+          sudo apt-get install -y --no-install-recommends libegl1 libegl-mesa0 libgl1-mesa-dri libgles2 libgbm1 mesa-utils xvfb
 
-      - name: Mesa/EGL preflight
+      - name: Mesa/EGL preflight (Xvfb + llvmpipe)
         run: |
           echo "gate=$YUANSTUDIO_IMPELLER_ALLOW_LINUX_GPU_TESTS software=$LIBGL_ALWAYS_SOFTWARE"
           ldconfig -p | grep -E "libEGL|libGLESv2|libgbm" || true
           test -f /usr/lib/x86_64-linux-gnu/dri/swrast_dri.so && echo "swrast: present"
-          eglinfo -B 2>&1 | head -40 || true
+          xvfb-run -a -s "-screen 0 1280x1024x24" eglinfo -B 2>&1 | head -40 || true
 
       - name: Restore
         run: dotnet restore Avalonia.Impeller.sln
@@ -100,11 +100,12 @@ jobs:
       - name: Build
         run: dotnet build Avalonia.Impeller.sln -c Release --no-restore
 
-      - name: Test (native GPU pixel tests on llvmpipe)
+      - name: Test (native GPU pixel tests on llvmpipe under Xvfb)
         run: >
+          xvfb-run -a -s "-screen 0 1280x1024x24"
           dotnet test tests/Avalonia.Impeller.Tests/Avalonia.Impeller.Tests.csproj
           -c Release --no-build --blame-hang-timeout 90s
-          --logger "console;verbosity=normal"
+          --logger "console;verbosity=minimal"
 
   license-boundary:
     name: License boundary

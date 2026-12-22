@@ -914,7 +914,10 @@ copying an API that does not exist.
    steps, and the proposed upstream contract surface are in
    [`docs/REF_ASSEMBLY_SENTINEL.md`](docs/REF_ASSEMBLY_SENTINEL.md). The status
    ledger for all five give-back items is
-   [`docs/UPSTREAM_GIVEBACK_STATUS.md`](docs/UPSTREAM_GIVEBACK_STATUS.md).
+   [`docs/UPSTREAM_GIVEBACK_STATUS.md`](docs/UPSTREAM_GIVEBACK_STATUS.md);
+   the macOS seam request is [`docs/MACOS_METAL_SEAM_NOTES.md`](docs/MACOS_METAL_SEAM_NOTES.md),
+   and the upstream-experiment outline is
+   [`docs/UPSTREAM_EXPERIMENT_PROPOSAL.md`](docs/UPSTREAM_EXPERIMENT_PROPOSAL.md).
 5. **PR 5 — this backend itself**: once the public remote exists, the
    selector/probe/diagnostics half (managed, no SDK involvement) is separable
    from the drawing core and could seed an `Avalonia.Impeller` upstream
@@ -1082,7 +1085,7 @@ enforced on both runners.
   test suite on **both Windows and Ubuntu**. Ubuntu has two jobs: the contract
   job keeps the CPU tests as a hard gate (native GLES/EGL tests skip there so a
   headless runner cannot crash testhost), and the `ubuntu-llvmpipe` job installs
-  Mesa llvmpipe and runs the native GLES/EGL pixel tests with
+  Mesa llvmpipe under Xvfb and runs the native GLES/EGL pixel tests with
   `YUANSTUDIO_IMPELLER_ALLOW_LINUX_GPU_TESTS=1` + `LIBGL_ALWAYS_SOFTWARE=1`.
   Reference llvmpipe result: **689 passed / 0 failed / 71 skipped**. A
   license-boundary job checks the MITNC-1.0 file and README notice on every
