@@ -158,7 +158,7 @@ distinct times:
 | `AVALONIA_IMPELLER_PROBE` | **Community alias** (2026-11-21) for `DASHSTUDIO_RENDERER_PROBE`, same values, read first when non-empty | `ImpellerRenderBackendSelector` |
 | `DASHSTUDIO_RENDERER_PROBE` | `fast` (skip both deep probes) / `deep` (force both, ignoring a cached PASS) / `vkdeep` (force only the Vulkan probe) / `glonly` (skip the Vulkan ladder entirely — escape hatch for a broken Vulkan ICD); unset → the Vulkan ladder then the GL ladder, each skipped when a fresh cached PASS of its kind exists. **Legacy name, fully supported** | `ImpellerRenderBackendSelector` |
 | `AVALONIA_IMPELLER_VULKAN` | **Community alias** (2026-11-21) for `DASHSTUDIO_IMPELLER_VULKAN`, same value `1`, read first when non-empty | `ImpellerRenderBackendSelector` |
-| `DASHSTUDIO_IMPELLER_VULKAN` | `1` — the Windows Vulkan opt-in (the Windows ladder is GL-first because of the upstream fence-waiter idle spin, NImpeller issue [#7](https://github.com/AvaloniaUI/NImpeller/issues/7)); **legacy name, fully supported** (now a public const: `ImpellerRenderBackendSelector.VulkanOptInVariable`) | `ImpellerRenderBackendSelector` |
+| `DASHSTUDIO_IMPELLER_VULKAN` | `1` — the Windows Vulkan opt-in (the Windows ladder is GL-first because of the upstream fence-waiter idle spin, NImpeller issue [#7](https://github.com/AvaloniaUI/Avalonia.NImpeller/issues/7)); **legacy name, fully supported** (now a public const: `ImpellerRenderBackendSelector.VulkanOptInVariable`) | `ImpellerRenderBackendSelector` |
 | `DASHSTUDIO_IMPELLER_VULKAN_SWAPCHAIN_SIZE_FIX` | `0` disables the Android 64-bit NImpeller swapchain-extent workaround; unset/default on. The workaround is version-pinned to NImpeller 3.50.0.5 and skips itself when the checked size lanes are not 1×1 | `ImpellerAndroidVulkanSwapchainSize` |
 | `DASHSTUDIO_RENDERER_SMOKE` | `1` (host-app smoke hook: after the first real frame writes the honest backend ladder — selected backend / fallback reason / first-frame latency / full `ProbeLog` — to `plugins.log` under `[renderer-smoke]`, and captures render-loop trace to `logs/renderer-trace.log`; a safe fallback counts as pass) | `DashStudio.App` `Program.cs` (not the library) |
 | `DASHSTUDIO_PERF_STATS` | `1` — turns on frame-statistics sampling (display-list half + presentation half, 600-frame percentile window; a `frame-stats count=… avg/p50/p95/max=… presentAvg=…` line every 5 s). Off by default; `DASHSTUDIO_RENDERER_SMOKE=1` implies it. Resolved once, on the first frame | `ImpellerFrameStats` |
@@ -167,7 +167,7 @@ distinct times:
 | `DASHSTUDIO_IMPELLER_MAX_DECODE_PIXELS` | PNG decode pixel cap, checked at IHDR parse time (before any allocation); default **128M pixels** (= 512 MiB RGBA output, the same order as the texture-cache budget — a bitmap larger than that would blow the cache ledger anyway). `≤0` = explicitly unlimited; a non-numeric value falls back to the default with one diagnostic. Covers mainstream camera photos (12–50 Mpx); rejects poster-scale images by name | `ImpellerPngDecoder` |
 
 **Why these names (and not `AVALONIA_RENDERER`)** — there is no upstream
-switch to copy: [NImpeller](https://github.com/AvaloniaUI/NImpeller) ships
+switch to copy: [NImpeller](https://github.com/AvaloniaUI/Avalonia.NImpeller) ships
 bindings only (no selector, no AppBuilder surface, no env var), and Flutter's
 own Impeller enablement is a command-line switch (`--enable-impeller` /
 `FLTEnableImpeller`), not an environment variable. The names above follow two
@@ -861,7 +861,7 @@ URL and commit identify the published source, not a local working copy.
 
 ## Upstream alignment status (2026-11-21)
 
-What "upstream" is, precisely: [AvaloniaUI/NImpeller](https://github.com/AvaloniaUI/NImpeller)
+What "upstream" is, precisely: [AvaloniaUI/Avalonia.NImpeller](https://github.com/AvaloniaUI/Avalonia.NImpeller)
 is **bindings only** — impeller.h is the single source of truth, InteropGen
 (CppAst) generates the P/Invoke layer plus ~90 % of the managed classes
 (`FooHandle` SafeHandle + `Foo` wrapper, `New`-suffixed factories, `*Retain`
@@ -896,38 +896,42 @@ copying an API that does not exist.
 ### Give-back plan (PR split)
 
 1. **PR 1 — evidence, zero code**: the #7 measurement comment and the two
-   swapchain ownership facts are already posted on
-   [NImpeller#7](https://github.com/AvaloniaUI/NImpeller/issues/7). Keep them
-   updated when the fence-waiter fix lands; flip the Windows ladder order back
-   in this repo the same day (search `fence_waiter` in the selector).
+   swapchain ownership facts are posted on
+   [Avalonia.NImpeller#7](https://github.com/AvaloniaUI/Avalonia.NImpeller/issues/7).
+   Status 2026-12-22: a status update was posted; the upstream fence-waiter
+   fix has not landed, so the Windows ladder remains GL-first and Vulkan
+   opt-in. Flip the ladder back the same day the fix is verified here.
 2. **PR 2 — Avalonia#22886** (`IMetalPlatformSurfaceRenderingSession.Drawable`
-   + Cocoa implementation): proposal posted 2026-11-19; when accepted, replace
-   lane B's self-attached-layer workaround with `session.Drawable` and delete
-   the ObjC shim (see the macOS row of the platform matrix).
-3. **PR 3 — llvmpipe CI path (landed 2026-12-22)**: NImpeller's own tests
-   run on Mesa llvmpipe; the `ubuntu-llvmpipe` CI job now reproduces that here
-   (software GL, no X server needed) and turns the honestly-skipping GPU pixel
-   tests into always-running evidence. The separate `ubuntu-test` job remains
-   the fast CPU/contract gate.
+   + Cocoa implementation): proposal posted 2026-11-19; an implementation
+   note was added 2026-12-22 and the current shim is documented in
+   [`docs/MACOS_METAL_SEAM_NOTES.md`](docs/MACOS_METAL_SEAM_NOTES.md). Code
+   remains gated until the public API is accepted; then replace the
+   self-attached-layer workaround with `session.Drawable` and delete the ObjC
+   shim.
+3. **PR 3 — llvmpipe CI path (landed 2026-12-22)**: the `ubuntu-llvmpipe`
+   job installs Mesa llvmpipe and Xvfb (software GL, no GPU) and runs the
+   native GLES/EGL pixel tests with the Linux gate opened. It asserts from the
+   TRX result that `FixTests.RtbHeadless_DrawBitmap_ReadsBackRealPixels` and
+   `R5OffscreenReadbackTests.Readback_ReturnsTheDrawnColor` **passed**, not
+   skipped; helper tests that need GL fences/PBOs still skip with a reason on
+   llvmpipe. The separate `ubuntu-test` job remains the fast CPU/contract gate.
 4. **PR 4 — ref-assembly sentinel documentation (landed 2026-12-22)**: the
    complete `ExcludeAssets="compile"` + lib-HintPath scheme, its verification
    steps, and the proposed upstream contract surface are in
    [`docs/REF_ASSEMBLY_SENTINEL.md`](docs/REF_ASSEMBLY_SENTINEL.md). The status
    ledger for all five give-back items is
-   [`docs/UPSTREAM_GIVEBACK_STATUS.md`](docs/UPSTREAM_GIVEBACK_STATUS.md);
-   the macOS seam request is [`docs/MACOS_METAL_SEAM_NOTES.md`](docs/MACOS_METAL_SEAM_NOTES.md),
-   and the upstream-experiment outline is
+   [`docs/UPSTREAM_GIVEBACK_STATUS.md`](docs/UPSTREAM_GIVEBACK_STATUS.md).
+5. **PR 5 — this backend itself**: the public source repository now exists;
+   the selector/probe/diagnostics half (managed, no SDK involvement) is
+   separable from the drawing core and the upstream-experiment outline is in
    [`docs/UPSTREAM_EXPERIMENT_PROPOSAL.md`](docs/UPSTREAM_EXPERIMENT_PROPOSAL.md).
-5. **PR 5 — this backend itself**: once the public remote exists, the
-   selector/probe/diagnostics half (managed, no SDK involvement) is separable
-   from the drawing core and could seed an `Avalonia.Impeller` upstream
-   experiment — the README's "ours vs the SDK's" table is the cut line.
-
+   Status 2026-12-22: not opened upstream; it needs Avalonia maintainer
+   sponsorship. The README's "ours vs the SDK's" table is the cut line.
 
 
 This backend exists because the official Avalonia–Flutter Impeller experiment
 (announced 2025-11-07 with Google's Flutter team) ships bindings
-([NImpeller](https://github.com/AvaloniaUI/NImpeller)) but no complete,
+([NImpeller](https://github.com/AvaloniaUI/Avalonia.NImpeller)) but no complete,
 community-reusable Avalonia backend source. The pieces below are what this
 repository had to build around; each maps to an upstream gap worth tracking:
 

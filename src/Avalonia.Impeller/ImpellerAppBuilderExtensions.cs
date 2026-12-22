@@ -7,7 +7,7 @@ namespace Avalonia.Impeller;
 /// <summary>AppBuilder wiring for the Impeller rendering backend.
 ///
 /// Upstream note (2026-11-21 alignment pass): the official
-/// NImpeller repository (https://github.com/AvaloniaUI/NImpeller) ships
+/// NImpeller repository (https://github.com/AvaloniaUI/Avalonia.NImpeller) ships
 /// bindings only — there is no upstream AppBuilder surface to collide with,
 /// so these method names follow the Avalonia backend convention
 /// (<c>UseSkia</c> → <c>UseImpeller</c>) and are ours to keep stable for the

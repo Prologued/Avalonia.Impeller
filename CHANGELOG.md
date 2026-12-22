@@ -227,7 +227,7 @@ experience half on top of the selector work. Report:
 ## [Unreleased] — the 2026-11-21 upstream-alignment lane
 
 Task book: align this backend's public surface with upstream
-([AvaloniaUI/NImpeller](https://github.com/AvaloniaUI/NImpeller) bindings +
+([AvaloniaUI/Avalonia.NImpeller](https://github.com/AvaloniaUI/Avalonia.NImpeller) bindings +
 [Avalonia#22886](https://github.com/AvaloniaUI/Avalonia/issues/22886)),
 without breaking any existing caller (all call sites grepped; App/Shell/
 sample/sample tests untouched and compatible). The alignment report lives at
