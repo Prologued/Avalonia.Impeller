@@ -31,7 +31,8 @@ re-litigate it.
 
 - PR 3: `ubuntu-llvmpipe` runs with
   `YUANSTUDIO_IMPELLER_ALLOW_LINUX_GPU_TESTS=1`, `LIBGL_ALWAYS_SOFTWARE=1`,
-  and Xvfb (Mesa's EGL X11 platform needs an X display even for software GL);
+  `EGL_PLATFORM=x11`, and Xvfb (Mesa's EGL X11 platform needs an X display even
+  for software GL);
   reference local run 689 passed / 0 failed / 71 skipped.
 - PR 4: `dotnet build src/Avalonia.Impeller/Avalonia.Impeller.csproj -c Release`
   with the `ExcludeAssets="compile"` + `HintPath` scheme; zero CS0535/CS9044.

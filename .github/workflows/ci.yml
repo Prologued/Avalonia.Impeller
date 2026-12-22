@@ -74,6 +74,9 @@ jobs:
       # Linux gate is explicitly opened here so the native GLES/EGL pixel
       # tests actually execute (they skip in the headless contract job).
       LIBGL_ALWAYS_SOFTWARE: "1"
+      # Force Mesa's EGL X11 platform; the default GBM probe fails on a
+      # runner without a DRM device, while EGL/X11 over Xvfb works.
+      EGL_PLATFORM: "x11"
       YUANSTUDIO_IMPELLER_ALLOW_LINUX_GPU_TESTS: "1"
     steps:
       - uses: actions/checkout@v4

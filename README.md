@@ -1086,7 +1086,8 @@ enforced on both runners.
   job keeps the CPU tests as a hard gate (native GLES/EGL tests skip there so a
   headless runner cannot crash testhost), and the `ubuntu-llvmpipe` job installs
   Mesa llvmpipe under Xvfb and runs the native GLES/EGL pixel tests with
-  `YUANSTUDIO_IMPELLER_ALLOW_LINUX_GPU_TESTS=1` + `LIBGL_ALWAYS_SOFTWARE=1`.
+  `YUANSTUDIO_IMPELLER_ALLOW_LINUX_GPU_TESTS=1`, `LIBGL_ALWAYS_SOFTWARE=1`,
+  and `EGL_PLATFORM=x11` under Xvfb.
   Reference llvmpipe result: **689 passed / 0 failed / 71 skipped**. A
   license-boundary job checks the MITNC-1.0 file and README notice on every
   push/PR.
