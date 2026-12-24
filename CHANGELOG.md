@@ -20,13 +20,26 @@ matrix"). Commit hashes refer to the public source repository
 - **Mesa llvmpipe CI job**: `.github/workflows/ci.yml` gained an
   `ubuntu-llvmpipe` job (Mesa `libegl1`/`libegl-mesa0`/`libgl1-mesa-dri`/
   `libgles2`, `LIBGL_ALWAYS_SOFTWARE=1`) that runs the native GLES/EGL pixel
-  tests with `YUANSTUDIO_IMPELLER_ALLOW_LINUX_GPU_TESTS=1`. Reference local run:
-  **689 passed / 0 failed / 71 skipped**, no X server or GPU required. The
-  existing `ubuntu-test` job stays as the fast CPU/contract gate.
+  tests with `YUANSTUDIO_IMPELLER_ALLOW_LINUX_GPU_TESTS=1`, `LIBGL_ALWAYS_SOFTWARE=1`
+  and `EGL_PLATFORM=x11` under Xvfb (Mesa's EGL X11 platform needs a display;
+  no GPU required). A TRX assertion fails the job if the two native pixel tests
+  skip instead of pass; GL-fence-dependent helper tests still skip with a
+  reason on llvmpipe. Reference local run: **689 passed / 0 failed /
+  71 skipped**. The existing `ubuntu-test` job stays as the fast CPU/contract
+  gate.
 - **Cross-platform selector tests** now pin an X11 Linux facts set and disable
   the host GPU blacklist for their duration, so the mocked ladders behave the
   same on Windows, headless Linux, and Wayland runners; the two Win32 surface-
   dispatch tests skip outside Windows instead of failing on a missing kernel32.
+
+### Added
+
+- **Upstream experiment proposal (README PR 5)**: posted as Avalonia
+  Discussion [#23334](https://github.com/AvaloniaUI/Avalonia/discussions/23334)
+  on 2026-12-24, asking whether the backend should stay a community package or
+  be considered under `AvaloniaUI/*`, who would own the NImpeller pin and the
+  Windows/Android workarounds, and whether the Metal seam (#22886) is a
+  prerequisite. No code PR is opened before that answer.
 
 ## [0.2.1] — 2026-12-21 public source repository
 

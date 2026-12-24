@@ -1,4 +1,4 @@
-# Upstream give-back status (2026-12-22)
+# Upstream give-back status (2026-12-24)
 
 This is the working ledger for the five PR items in README.md
 ("Give-back plan (PR split)"). It records what is landed, what is blocked on an
@@ -11,7 +11,7 @@ re-litigate it.
 | PR 2 — Avalonia Metal surface seam | Proposal open, implementation gated | [Avalonia#22886](https://github.com/AvaloniaUI/Avalonia/issues/22886) + [implementation note](https://github.com/AvaloniaUI/Avalonia/issues/22886#issuecomment-7948660813) | When `IMetalPlatformSurfaceRenderingSession.Drawable` (or an equivalent public seam) is accepted, replace `ImpellerMacMetalLayer`'s self-attached-layer shim and delete the ObjC shim. Do not fake the API in-tree. |
 | PR 3 — llvmpipe CI path | **Landed 2026-12-22** | `.github/workflows/ci.yml` job `ubuntu-llvmpipe`; README CI section | Keep the job green; if GitHub runner Mesa packages move, update the apt package list. The separate `ubuntu-test` job remains the CPU/contract gate. |
 | PR 4 — ref-assembly sentinel documentation | **Landed in this repo 2026-12-22** | [`docs/REF_ASSEMBLY_SENTINEL.md`](REF_ASSEMBLY_SENTINEL.md) | Use this document as the upstream proposal text once Avalonia opens an official backend-extension surface discussion; then submit it to Avalonia's docs. |
-| PR 5 — backend as an upstream experiment | Public source exists; upstream experiment not opened | [proposal](UPSTREAM_EXPERIMENT_PROPOSAL.md), https://github.com/Prologued/Avalonia.Impeller | Needs Avalonia maintainer sponsorship before any upstream PR. The split line is the "ours vs the SDK's" table in README; the selector/probe/diagnostics half is the separable managed part. |
+| PR 5 — backend as an upstream experiment | **Proposal posted 2026-12-24, waiting on maintainers** | [Avalonia Discussion #23334](https://github.com/AvaloniaUI/Avalonia/discussions/23334); [outline](UPSTREAM_EXPERIMENT_PROPOSAL.md); https://github.com/Prologued/Avalonia.Impeller | Watch the discussion. If maintainers accept a home/ownership, prepare the split (selector/probe/diagnostics as the separable managed part); if the answer is "community package only", link it from the docs and stop. Do not open a code PR before that answer. |
 
 ## Why PR 2 and PR 5 are not code changes here
 

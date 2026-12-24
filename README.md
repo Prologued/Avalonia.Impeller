@@ -925,8 +925,10 @@ copying an API that does not exist.
    the selector/probe/diagnostics half (managed, no SDK involvement) is
    separable from the drawing core and the upstream-experiment outline is in
    [`docs/UPSTREAM_EXPERIMENT_PROPOSAL.md`](docs/UPSTREAM_EXPERIMENT_PROPOSAL.md).
-   Status 2026-12-22: not opened upstream; it needs Avalonia maintainer
-   sponsorship. The README's "ours vs the SDK's" table is the cut line.
+   Status 2026-12-24: the proposal is posted as Avalonia Discussion
+   [#23334](https://github.com/AvaloniaUI/Avalonia/discussions/23334) and is
+   waiting for a maintainer answer on ownership. The README's "ours vs the
+   SDK's" table is the cut line.
 
 
 This backend exists because the official Avalonia–Flutter Impeller experiment

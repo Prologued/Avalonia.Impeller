@@ -1,7 +1,9 @@
 # Proposal: an upstream Avalonia.Impeller experiment
 
-Status: **not opened upstream; needs Avalonia maintainer sponsorship**.
-Public source: https://github.com/Prologued/Avalonia.Impeller
+Status: **posted 2026-12-24 as Avalonia Discussion
+[#23334](https://github.com/AvaloniaUI/Avalonia/discussions/23334); waiting for a
+maintainer answer on ownership.** Public source:
+https://github.com/Prologued/Avalonia.Impeller
 
 ## What is ready
 
