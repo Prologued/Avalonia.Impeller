@@ -19,8 +19,8 @@ matrix"). Commit hashes refer to the public source repository
   seeded offscreen-reprobe refusal reason remains visible through the gate.
 - **Mesa llvmpipe CI job**: `.github/workflows/ci.yml` gained an
   `ubuntu-llvmpipe` job (Mesa `libegl1`/`libegl-mesa0`/`libgl1-mesa-dri`/
-  `libgles2`, `LIBGL_ALWAYS_SOFTWARE=1`) that runs the native GLES/EGL pixel
-  tests with `YUANSTUDIO_IMPELLER_ALLOW_LINUX_GPU_TESTS=1`, `LIBGL_ALWAYS_SOFTWARE=1`
+  `libgles2`) that runs the native GLES/EGL pixel tests with
+  `YUANSTUDIO_IMPELLER_ALLOW_LINUX_GPU_TESTS=1`, `LIBGL_ALWAYS_SOFTWARE=1`
   and `EGL_PLATFORM=x11` under Xvfb (Mesa's EGL X11 platform needs a display;
   no GPU required). A TRX assertion fails the job if the two native pixel tests
   skip instead of pass; GL-fence-dependent helper tests still skip with a
@@ -53,8 +53,9 @@ matrix"). Commit hashes refer to the public source repository
   YuanStudio. This is not OSI/FSF open source because it excludes Anthropic,
   PBC and its affiliates. NImpeller and Avalonia remain MIT; see NOTICE.
 - **CI and NuGet pipeline**: `.github/workflows/ci.yml` builds on Windows and
-  Ubuntu (Linux is compile-only until the native GLES/EGL tests are
-  runner-friendly) and runs the standalone test suite on Windows. The
+  Ubuntu (at 0.2.1 Linux was compile-only; superseded by the Unreleased
+  headless + llvmpipe test gates) and runs the standalone test suite on
+  Windows. The
   `publish-nuget.yml` workflow packs on `v*` tags and publishes to nuget.org
   through `NUGET_API_KEY` or NuGet Trusted Publishing (`NUGET_USER`).
 
